@@ -20,6 +20,9 @@ footer {
 header {
     visibility: hidden;
 }
+[data-testid="manage-app-button"] {
+    display: none !important;
+}
 </style>
 """, unsafe_allow_html=True)
 
