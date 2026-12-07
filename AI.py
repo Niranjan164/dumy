@@ -1,24 +1,71 @@
-from flask import Flask
 
+import streamlit as app
 from ddgs import DDGS
 
-app = Flask(__name__)
+app.set_page_config(
+    page_title="SIMPLE DEFINITIONS AI",
+    page_icon="⚙️"
+)
 
-@app.route("/")
+app.markdown("""
+<style>
+#MainMenu {
+    visibility: hidden;
+}
 
-def f():
-  return "Welcome To KNI AI Work Space !"
+footer {
+    visibility: hidden;
+}
 
-@app.route("/ask/<q>")
+header {
+    visibility: hidden;
+}
+</style>
+""", unsafe_allow_html=True)
 
-def g(q):
-  try:
-    output = DDGS().text(q)
-  except:
-    if len(output) != 0:
-      return output[0]
-    else:
-      return 'KNI failed , please try again !'
 
-if __name__ == "__main__":
-  app.run(host="0.0.0.0",port=1514,debug=True)
+def ai(q):
+    try:
+        results = DDGS().text(q, max_results=5)
+
+        if results:
+            return results[0].get("body", "No answer found!")
+
+        return "No results found!"
+
+    except Exception:
+        return "Encountered Error, Please Ask Again!"
+
+
+if "messages" not in app.session_state:
+    app.session_state.messages = []
+
+
+app.title("Simple Definitions AI")
+
+for msg in app.session_state.messages:
+    with app.chat_message(msg["role"]):
+        app.markdown(msg["content"])
+
+
+q = app.chat_input("Enter Your Question...")
+
+if q:
+    app.session_state.messages.append({
+        "role": "🧑",
+        "content": q
+    })
+
+    with app.chat_message("🧑"):
+        app.markdown(q)
+
+    with app.chat_message("⚙️"):
+        with app.spinner("AI is thinking..."):
+            ai_output = ai(q)
+
+        app.markdown(ai_output)
+
+    app.session_state.messages.append({
+        "role": "⚙️",
+        "content": ai_output
+    })
