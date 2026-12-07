@@ -7,7 +7,7 @@ app = Flask(__name__)
 @app.route("/")
 
 def f():
-  return "Welcome To KNI AI Work Space !")
+  return "Welcome To KNI AI Work Space !"
 
 @app.route("/ask/<q>")
 
